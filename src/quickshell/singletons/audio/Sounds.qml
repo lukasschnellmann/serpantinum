@@ -39,6 +39,7 @@ Item {
     }
 
     function playSfx(filename, volume, duration, overrideSfxBlock) {
+        if (!filename) return;
         root.play(root.soundsDir + filename, volume, duration, overrideSfxBlock);
     }
 

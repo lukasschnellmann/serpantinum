@@ -253,6 +253,7 @@ Scope {
         property int pwFailures: 0
         property bool lockedOut: false
         property bool inputActive: false
+        property bool typingSound: false
         property string passwordText: ""
         function submitPassword(text) {
             greeter.submitPassword(text);

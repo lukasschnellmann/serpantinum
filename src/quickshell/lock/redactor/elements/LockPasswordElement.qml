@@ -34,6 +34,7 @@ Item {
         fontPixelSize: Scaler.s(14)
         horizontalAlignment: TextInput.AlignHCenter
         placeholderText: I18n.t("lock.status.enter_pin")
+        keySound: el.sr && el.sr.lockUI.typingSound === false ? "" : "reusables/input/type.wav"
         showCaret: el.sr !== null
         enabled: el.sr ? (!el.sr.isPlayingIntro && !el.sr.isUnlocking) : true
         hasError: el.sr ? el.sr.lockUI.failed : false
