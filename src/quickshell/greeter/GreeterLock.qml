@@ -27,6 +27,7 @@ Scope {
     property int resumeRevision: 0
     property bool fingerprintAvailable: false
     property bool fpBlocked: false
+    property bool fpUnsupported: false
 
     readonly property var lockscreenSettings: Config.getSetting("lockscreen", { "fingerprintEnabled": true, "attemptLimitEnabled": false, "passwordMaxAttempts": 5, "fingerprintMaxAttempts": 5 })
     readonly property bool fingerprintEnabled: lockscreenSettings.fingerprintEnabled !== false
@@ -43,6 +44,8 @@ Scope {
     property bool firstMessageSeen: false
     property bool passwordFirst: false
     property bool fpWaiting: false
+    property bool skippedPassword: false
+    property bool fpPrompted: false
     property bool restarting: false
     property bool launchRequested: false
 
@@ -51,6 +54,8 @@ Scope {
         greeter.promptAnswered = false;
         greeter.firstMessageSeen = false;
         greeter.fpWaiting = false;
+        greeter.skippedPassword = false;
+        greeter.fpPrompted = false;
         if (greeter.testMode) {
             greeterUI.statusText = I18n.t("lock.status.greeter_test_mode", "Test mode (no greetd), Ctrl+Esc quits");
             return;
@@ -156,7 +161,8 @@ Scope {
                     return;
                 }
                 if (first && greeter.hybridAuth && greeter.fingerprintEnabled && !greeter.fpBlocked
-                        && !echoResponse && !greeter.promptAnswered) {
+                        && !greeter.fpUnsupported && !echoResponse && !greeter.promptAnswered) {
+                    greeter.skippedPassword = true;
                     greeter.answer("");
                     return;
                 }
@@ -175,6 +181,7 @@ Scope {
                 if (greeterUI.authenticating) greeter.passwordRejected();
                 greeter.fingerprintAvailable = true;
                 greeter.fpWaiting = true;
+                greeter.fpPrompted = true;
                 if (greeterUI.fpState !== "success" && !greeter.fpBlocked && greeterUI.fpState !== "failed")
                     greeterUI.fpState = "ready";
                 return;
@@ -187,6 +194,11 @@ Scope {
             greeter.promptOpen = false;
             greeter.fpWaiting = false;
             if (greeter.restarting) return;
+            if (greeter.skippedPassword && !greeter.fpPrompted) {
+                greeter.fpUnsupported = true;
+                greeter.restartSession(150);
+                return;
+            }
             if (greeterUI.authenticating) {
                 greeter.passwordRejected();
                 greeter.restartSession(greeterUI.lockedOut ? greeter.passwordLockoutMs : 350);
